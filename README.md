@@ -1,23 +1,24 @@
-# LarpedIN
+# LarpedIN — Nothing happened. Make a post about it.
 
-A lightweight, zero-dependency satirical professional network and "thought leadership" post generator built with vanilla HTML, CSS, and JavaScript.
+Turn any mundane moment into a high-engagement LinkedIn post — instantly, in your browser, with zero backend or API keys required.
 
 ## Features
 
-- **Interactive Feed**: Browse seeded posts, search by keyword/tag, like, comment, repost, save, hide, or delete your own posts.
-- **Thought Leadership Post Generator**: Turn everyday events into LinkedIn-style posts with:
-  - 8 personas (`LinkedIn Bro`, `Startup Founder`, `Corporate NPC`, `Tech Bro`, `Humble Brag`, `Motivational Guru`, `VC Brain`, `Open to Work`)
-  - 5 cringe intensity levels (`1` to `5`)
-  - Quick modifiers to regenerate, escalate cringe, add corporate buzzwords, shorten output, copy to clipboard, or publish directly to the feed
-- **Client-Side Persistence**: Posts you create, reposts, and comments are saved in `localStorage` under `larped_posts`.
-- **Multi-Tab Navigation**: Switch between **Home**, **My Network** (invitations and suggested connections), **Alerts**, and **Jobs** views, with responsive mobile navigation.
+- **5 Personas**: Thought Leader, Hustle Bro, Ex-FAANG, Founder, and Corporate Poet.
+- **5 Amplification Levels**: From *Slightly Unhinged* (Level 1) to *Full LinkedIn Psychosis* (Level 5).
+- **Bonus Tools**:
+  - **Cringe Meter**: Live cringe score breakdown.
+  - **Buzzword Density**: Tracks corporate jargon and engagement bait.
+  - **LinkedIn Translator**: Converts corporate speak back into plain English.
+  - **Engagement Baiter**: Adds classic LinkedIn sign-offs and comment prompts.
+- **Local Persistence**: Automatically saves your draft and preferences in `localStorage`.
 
 ## Project Structure
 
-- `index.html` — Application shell and asset links
-- `style.css` — Responsive layout, cards, modal, and navigation styles
-- `app.js` — State management, mock transformation engine (`larp`), and DOM rendering
+- `index.html` — Page markup, hero, studio workspace, examples, and modal dialog.
+- `style.css` — Dark/light studio styling, responsive layout, and animations.
+- `app.js` — Client-side post generator, persona/level engine, scoring, and UI state.
 
 ## Running Locally
 
-Open `index.html` directly in any modern web browser, or serve the folder with a static server (for example, `npx serve .` or `python -m http.server`).
+Open `index.html` directly in any modern browser, or serve the folder with any static file server.
