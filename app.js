@@ -93,5 +93,25 @@ function runTool(){const v=$("#di").value.trim(),r=Math.random;let L=[];
  $$("#dout .mo").forEach(m=>m.querySelector("button").onclick=async()=>{await cp(m.firstChild.textContent);toast("Copied! Go disrupt someone’s feed.")})}
 $("#dg").onclick=runTool;
 function WordRoll(el){const w=el.dataset.words.split(","),sp=+el.dataset.speed||1.5;el.style.color=el.dataset.color;el.setAttribute("aria-hidden","true");el.innerHTML='<span class="wr-in">'+w.map(x=>"<span>"+x+"</span>").join("")+"</span>";const n=el.firstChild,it=n.children;let i=0;const set=()=>{n.style.transform="translateY(-"+i*1.2+"em)";el.style.width=it[i].getBoundingClientRect().width+"px"};set();setInterval(()=>{i=(i+1)%w.length;set()},sp*1000);document.fonts&&document.fonts.ready.then(set);addEventListener("resize",set)}
+function iosEmoji(root){
+ const re=/(\p{Emoji_Presentation}|\p{Extended_Pictographic})(\uFE0F|\u200D(\p{Emoji_Presentation}|\p{Extended_Pictographic})\uFE0F?)*/gu;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+ const nodes=[];let n;
+ while(n=w.nextNode()){if(n.parentElement&&!n.parentElement.closest("#txt,textarea,script,style")&&re.test(n.nodeValue))nodes.push(n);re.lastIndex=0}
+ nodes.forEach(node=>{
+  const frag=document.createDocumentFragment(),t=node.nodeValue;let last=0,m;re.lastIndex=0;
+  while(m=re.exec(t)){
+   if(m.index>last)frag.appendChild(document.createTextNode(t.slice(last,m.index)));
+   const cp=[...m[0]].map(c=>c.codePointAt(0).toString(16)).filter(h=>h!=="fe0f").join("-");
+   const img=document.createElement("img");
+   img.className="ios-emoji";img.alt=m[0];img.loading="lazy";
+   img.src=`https://cdn.jsdelivr.net/npm/emoji-datasource-apple@15.1.2/img/apple/64/${cp}.png`;
+   img.onerror=()=>img.replaceWith(document.createTextNode(m[0]));
+   frag.appendChild(img);last=re.lastIndex;
+  }
+  if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)));
+  node.replaceWith(frag);
+ });
+}
 $$(".wr").forEach(WordRoll);
-sync();dial();ui();
+sync();dial();ui();iosEmoji(document.body);
