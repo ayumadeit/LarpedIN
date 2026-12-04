@@ -1,588 +1,97 @@
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;"
-}[c]));
-
-const COL = ["#2f4bff", "#e0457b", "#0a9b6e", "#d9822b", "#7a4fd6", "#1a8fc9", "#c0392b", "#4a5568"];
-const ini = n => n.split(" ").map(w => w[0]).slice(0, 2).join("");
-const av = (n, z = 40) => `<div class="av" style="width:${z}px;height:${z}px;font-size:${z * .38}px;background:${COL[(n.length * 7 + n.charCodeAt(0)) % 8]}">${ini(n)}</div>`;
-
-const ME = {
-  name: "Ayush Anand",
-  head: "Aspiring Thought Leader | Building in Public | CEO of Unnecessary Lessons",
-  loc: "Shimla, India"
-};
-
-let posts = [
-  ["Rahul Sharma", "Founder | Building the Future | 0 to 1 Enthusiast", "2nd", "2h", `Today, I am excited to announce that I successfully woke up at 5 AM.\n\nNo investors.\nNo funding.\nNo co-founders.\n\nJust me, my alarm clock, and an unreasonable commitment to execution.\n\nPeople often ask me what it takes to build a startup.\n\nIt starts with building yourself.\n\nHere’s what I learned:\n\n1. Discipline beats motivation.\n2. Sleep is temporary. Vision is permanent.\n3. Your alarm clock is your first investor.\n\nStay hungry. Stay foolish.`, ["Entrepreneurship", "Mindset", "Leadership"], 4213],
-  ["Priya Verma", "HR | People & Culture | Strategic Alignment", "1st", "3h", `Thrilled to share that I successfully aligned my lunch break with organizational priorities today.\n\nA small but meaningful milestone in my journey toward operational excellence.\n\nRemember: it’s not about what you eat.\n\nIt’s about stakeholder alignment.`, ["PeopleAndCulture", "Synergy"], 812],
-  ["Arjun Mehta", "AI Engineer | Building the Future with Agents", "2nd", "5h", `I asked ChatGPT to write this post.\n\nIt took 4 seconds.\n\nI spent 3 hours optimizing the prompt.\n\nWe are not replacing humans.\n\nWe are replacing the excuse of not shipping.`, ["AI", "Agents", "BuildInPublic"], 2650],
-  ["Ananya Gupta", "Product Manager | Building at Scale", "3rd", "6h", `I never imagined that something as simple as completing my assignment would teach me so much about resilience.\n\nAfter multiple iterations, unexpected blockers, and countless cups of coffee...\n\nI am proud to announce:\n\nAssignment.pdf is finally submitted.\n\nGrateful for the journey.`, ["Gratitude", "Resilience", "Growth"], 1904],
-  ["Vikram Rao", "Managing Partner @ Nexus Ventures | Pattern Matcher", "2nd", "8h", `I met a founder today.\n\nHe had no product.\nNo revenue.\nNo users.\n\nBut he made eye contact for 11 seconds.\n\nI wired him $2M.\n\nConviction is a muscle.`, ["VC", "Founders", "Conviction"], 3320],
-  ["Sneha Iyer", "Open to Work | Ex-Everything | Passionate Passionate Person", "1st", "9h", `Day 214 of being #OpenToWork.\n\nI have been rejected by 312 companies.\n\nEach rejection taught me something.\n\nMostly that 312 companies read my résumé and chose growth in other directions.\n\nIf you know a team that values resilience, spreadsheets, and a very long LinkedIn banner, my DMs are open.\n\nRepost to help. 🙏`, ["OpenToWork", "Hiring"], 1522],
-  ["Karan Malhotra", "Motivational Speaker | 10x Mindset Coach | Author of 1 PDF", "2nd", "11h", `A farmer wakes up at 4 AM.\n\nHe doesn’t check his phone.\nHe doesn’t ask “what’s in it for me?”\n\nHe plants a seed.\n\nI had a smoothie today.\n\nThe parallels are obvious.\n\nAgree?`, ["Motivation", "Growth", "Agree"], 5871],
-  ["Deepak Nair", "Senior Associate Consultant | Slide Deck Architect", "3rd", "14h", `Just completed a 47-slide deck about making a 3-slide deck.\n\nKey learnings:\n\n→ Circle back\n→ Take it offline\n→ Let’s double-click on that\n\nNobody read it. Everyone aligned.\n\nThat is the power of a good appendix.`, ["Consulting", "Strategy", "Synergy"], 947],
-  ["Meera Kapoor", "Intern @ Big Company | Learning Machine", "2nd", "1d", `Today my manager said “good morning.”\n\nI did not take it lightly.\n\nIn that single moment, I understood what servant leadership truly means.\n\nHe has no idea I wrote 600 words about it.\n\nThank you for the opportunity.`, ["Internship", "Humbled", "Leadership"], 688],
-  ["Rohit Bansal", "Serial Founder | Ex-Crypto | Now AI | Next: Whatever’s Trending", "1st", "2d", `I lost everything in 2022.\n\nBy “everything” I mean a JPEG of a monkey.\n\nBut I rebuilt.\n\nToday, I run a stealth AI company.\n\nWe are pre-product, pre-revenue, and pre-explaining what we do.\n\nBut the vision? Post-everything.`, ["Startup", "AI", "Pivot"], 2103]
-].map((p, i) => ({
-  id: i,
-  name: p[0],
-  head: p[1],
-  deg: p[2],
-  time: p[3],
-  text: p[4],
-  tags: p[5],
-  likes: p[6],
-  reposts: Math.round(p[6] / 23),
-  comments: [{ n: "Neha S.", t: "This resonates deeply." }]
-}));
-
-const PEOPLE = [
-  ["Ishaan Kulkarni", "Chief Hustle Evangelist"],
-  ["Tara Bose", "Growth Hacker (Self-Declared)"],
-  ["Manav Jain", "Synergy Associate II"],
-  ["Aditi Rao", "Founder of a Newsletter About Newsletters"],
-  ["Sameer Khan", "Thought Leader in Residence"],
-  ["Pooja Menon", "Head of Vibes & Alignment"]
-];
-
-let nid = 100;
-let S = {
-  page: "home",
-  q: "",
-  menu: "",
-  pm: null,
-  liked: {},
-  open: {},
-  conn: {},
-  saved: {},
-  hidden: {},
-  mod: false,
-  m: { txt: "", pers: "LinkedIn Bro", lvl: 3, out: null, n: 0, load: false, buzz: 0, short: 0 },
-  toast: "",
-  reqs: PEOPLE.slice(0, 2).map(p => p[0]),
-  notifs: 4
-};
-
-try {
-  const l = JSON.parse(localStorage.getItem("larped_posts") || "null");
-  if (l) posts = l.concat(posts.filter(p => !l.some(x => x.id == p.id)));
-} catch (e) {}
-
-/* ---- mock transformation engine (swap with real AI API later) ---- */
-const hash = s => {
-  let h = 7;
-  for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0;
-  return Math.abs(h);
-};
-const pick = (a, h, o = 0) => a[(h + o) % a.length];
-
-const BZ = [
-  "synergy",
-  "ecosystem",
-  "north star",
-  "scalable impact",
-  "mindset shift",
-  "thought leadership",
-  "value unlock",
-  "alignment",
-  "bandwidth",
-  "game-changing"
-];
-
-const PERS = {
-  "LinkedIn Bro": {
-    o: [
-      "I’m humbled to announce something personal.",
-      "I almost didn’t post this. But my network needs to hear it.",
-      "Nobody talks about this. So I will."
-    ],
-    l: [
-      "Show up when nobody is watching.",
-      "Your network is your net worth.",
-      "Comfort is the enemy of growth."
-    ],
-    c: [
-      "Agree? ♻️ Repost to inspire your network.",
-      "Follow me for more lessons nobody asked for."
-    ],
-    t: ["Leadership", "Growth", "Humbled"]
-  },
-  "Startup Founder": {
-    o: [
-      "No funding. No team. No safety net.",
-      "We’re building in stealth. Here’s a stealthy lesson.",
-      "0 → 1 is a lifestyle."
-    ],
-    l: [
-      "Execution eats strategy for breakfast.",
-      "Ship before you’re ready.",
-      "Your runway is your resolve."
-    ],
-    c: [
-      "Day 1 of a 10,000 day journey.",
-      "DM me if you’re building too."
-    ],
-    t: ["Startup", "Founders", "BuildInPublic"]
-  },
-  "Corporate NPC": {
-    o: [
-      "Thrilled to share a meaningful milestone.",
-      "Excited to leverage this opportunity for cross-functional alignment.",
-      "Happy to circle back on a key learning."
-    ],
-    l: [
-      "Stakeholder alignment is non-negotiable.",
-      "Bandwidth is a shared resource.",
-      "Let’s take this offline."
-    ],
-    c: [
-      "Grateful to my team for the synergy.",
-      "Looking forward to the next quarter."
-    ],
-    t: ["Synergy", "Alignment", "Teamwork"]
-  },
-  "Tech Bro": {
-    o: [
-      "I automated this with 6 AI agents in 4 minutes.",
-      "Prompt engineering is the new literacy.",
-      "Unpopular opinion: ship it in a weekend."
-    ],
-    l: [
-      "Agents > meetings.",
-      "The best code is a prompt.",
-      "Vibes are the new spec."
-    ],
-    c: [
-      "We are not replacing humans. We are replacing excuses.",
-      "Link in comments. There is no link."
-    ],
-    t: ["AI", "Agents", "Shipping"]
-  },
-  "Humble Brag": {
-    o: [
-      "I never imagined this would happen to me.",
-      "This is a little embarrassing to share.",
-      "I’m truly not sure why this keeps happening."
-    ],
-    l: [
-      "Gratitude is a superpower.",
-      "Sometimes the universe just notices.",
-      "Stay humble, stay quietly exceptional."
-    ],
-    c: [
-      "Grateful for the journey.",
-      "Humbled. Honestly. Humbled."
-    ],
-    t: ["Gratitude", "Humbled", "Blessed"]
-  },
-  "Motivational Guru": {
-    o: [
-      "A lion doesn’t concern itself with the opinions of sheep.",
-      "The eagle does not ask permission to fly.",
-      "Every sunrise is an invoice from your future self."
-    ],
-    l: [
-      "Pain is just weakness leaving the calendar.",
-      "Be the river, not the puddle.",
-      "Discipline is a love language."
-    ],
-    c: [
-      "Agree? Type “YES” below.",
-      "Read this again tomorrow."
-    ],
-    t: ["Motivation", "Mindset", "Hustle"]
-  },
-  "VC Brain": {
-    o: [
-      "Pattern recognition says this is a $10B market.",
-      "We’re backing this at pre-seed vibes.",
-      "I see this as a category-defining moment."
-    ],
-    l: [
-      "TAM is a state of mind.",
-      "Founder-market fit is felt, not measured.",
-      "Moats are built at 5 AM."
-    ],
-    c: [
-      "Pitch me. I read everything. (I don’t.)",
-      "Conviction over consensus."
-    ],
-    t: ["VC", "Venture", "Founders"]
-  },
-  "Open to Work": {
-    o: [
-      "I’m officially, humbly, open to new opportunities.",
-      "After 212 applications, my resilience has never been stronger.",
-      "Day 1 of the rest of my LinkedIn headline."
-    ],
-    l: [
-      "Rejection is redirection with extra steps.",
-      "Skills include: coping.",
-      "Open to remote, hybrid, and miracles."
-    ],
-    c: [
-      "Please like, comment and repost. It helps the algorithm.",
-      "My DMs are open."
-    ],
-    t: ["OpenToWork", "Hiring", "Resilience"]
-  }
-};
-
-const LV = [
-  "Mildly professional",
-  "Corporate enthusiast",
-  "Certified LinkedIn influencer",
-  "Founder mode activated",
-  "Maximum delusion"
-];
-
-function larp(inp, pers, lvl, { buzz = 0, short = 0, seed = 0 } = {}) {
-  const P = PERS[pers];
-  const h = hash(inp + pers) + seed;
-  const s = inp.trim().replace(/[.!]+$/, "");
-  const w = s.split(/\s+/).length;
-  let t = [pick(P.o, h), "", `Today, ${s.charAt(0).toLowerCase() + s.slice(1)}.`];
-  if (lvl >= 2) t.push("", "A small moment. A significant lesson.");
-  if (lvl >= 3 && !short) {
-    t.push("", "Here’s what I learned:", "");
-    for (let i = 0; i < Math.min(lvl, 5) - 1; i++) {
-      t.push(`${i + 1}. ${pick(P.l, h, i * 2 + 1)}`);
-    }
-  }
-  if (lvl >= 4 && !short) {
-    t.push("", "No investors.", "No shortcuts.", "Just " + w + " words and an unreasonable commitment to execution.");
-  }
-  if (lvl >= 5) t.push("", "This changed my life. It might change yours.");
-  if (buzz) t.push("", "Key themes: " + [0, 1, 2].map(i => pick(BZ, h, i * 3 + buzz)).join(", ") + ".");
-  t.push("", pick(P.c, h));
-  let out = t.join("\n");
-  if (short) out = out.split("\n\n").slice(0, 3).join("\n\n") + "\n\n" + pick(P.c, h);
-  return { text: out, tags: P.t };
-}
-
-/* ---- helpers ---- */
-const toast = m => {
-  S.toast = m;
-  R();
-  setTimeout(() => {
-    S.toast = "";
-    R();
-  }, 1800);
-};
-
-const copy = t => {
-  try {
-    navigator.clipboard.writeText(t).then(
-      () => toast("Copied to clipboard"),
-      () => toast("Copy blocked by browser")
-    );
-  } catch (e) {
-    toast("Copy blocked by browser");
-  }
-};
-
-const save = () => {
-  try {
-    localStorage.setItem("larped_posts", JSON.stringify(posts.filter(p => p.mine)));
-  } catch (e) {}
-};
-
-/* ---- components ---- */
-const NAV = [
-  ["home", "⌂", "Home"],
-  ["network", "👥", "My Network"],
-  ["compose", "＋", "Create"],
-  ["notifs", "🔔", "Alerts"],
-  ["jobs", "💼", "Jobs"]
-];
-
-const Navbar = () => `<nav class="top"><div class="logo" data-a="go" data-v="home"><span class="hide-m">Larped</span><i>in</i></div>
-<input class="search" id="q" placeholder="Search for opportunities to humblebrag..." value="${esc(S.q)}">
-<div class="nav">${NAV.map(n => `<button class="nb ${S.page == n[0] ? "on" : ""}" data-a="${n[0] == "compose" ? "compose" : "go"}" data-v="${n[0]}"><b>${n[1]}</b>${n[2]}${n[0] == "notifs" && S.notifs ? `<span class="dot">${S.notifs}</span>` : ""}</button>`).join("")}</div>
-<div class="row" style="position:relative"><button data-a="menu" data-v="notif" class="nb" style="padding:4px 8px" title="Notifications"><b>🔔</b>${S.notifs ? `<span class="dot">${S.notifs}</span>` : ""}</button>
-<button data-a="menu" data-v="prof" style="padding:2px">${av(ME.name, 34)}</button><span class="pro">Go Pro (Delusion+)</span>
-${S.menu == "notif" ? `<div class="card dd">${NOTIFS.slice(0, 4).map(n => `<div>${n}</div>`).join("")}<button data-a="go" data-v="notifs" style="color:var(--ac);font-weight:600">See all</button></div>` : ""}
-${S.menu == "prof" ? `<div class="card dd"><div class="row">${av(ME.name, 44)}<div><b>${ME.name}</b><div class="mut">${ME.loc}</div></div></div><button data-a="toast" data-v="Profile editing is a premium Delusion+ feature">View profile</button><button data-a="toast" data-v="Settings saved (they weren’t changed)">Settings</button><button data-a="toast" data-v="You can never truly sign out of LarpedIN">Sign out</button></div>` : ""}</div></nav>`;
-
-const NOTIFS = [
-  "Rahul Sharma and 14 others celebrated your productivity journey.",
-  "Someone commented: This resonates deeply.",
-  "Your post has inspired 3 aspiring thought leaders.",
-  "Priya Verma viewed your profile and stayed aligned.",
-  "Your 5 AM wake up is trending in Your Own Mind.",
-  "Karan Malhotra endorsed you for Breathing.",
-  "A recruiter you’ve never met congratulated you on your work anniversary."
-];
-
-const Profile = () => `<div class="card"><div style="height:56px;background:#a0b4b7;border-radius:8px 8px 0 0"></div><div class="pad" style="margin-top:-36px;text-align:center"><div style="display:inline-block;border:3px solid var(--card);border-radius:50%">${av(ME.name, 64)}</div><div class="nm">${ME.name}</div><div class="mut">${ME.head}</div><div class="mut" style="margin-top:4px">📍 ${ME.loc}</div></div>
-<div class="pad mut" style="border-top:1px solid var(--bd)"><div class="row sp"><span>Profile views</span><b style="color:var(--ac)">1,284</b></div><div class="row sp"><span>Post impressions</span><b style="color:var(--ac)">48,902</b></div><div class="row sp"><span>Saved posts</span><b style="color:var(--ac)">${Object.keys(S.saved).length}</b></div></div></div>
-<div class="card pad"><h4>Recent</h4>${["Entrepreneurship", "Mindset", "Synergy", "OpenToWork"].map(t => `<div><a class="tag" href="#" data-a="search" data-v="${t}">#${t}</a></div>`).join("")}<h4 style="margin-top:12px">Communities</h4><div class="mut">Humblebrag Anonymous · Pivot To AI Club · 5AM Warriors</div></div>`;
-
-const Trending = () => `<div class="card pad"><h4>Trending in LarpedIN</h4>${[
-  "AI is replacing everyone except prompt engineers.",
-  "Someone just announced a 3 AM productivity milestone.",
-  "Startup founder raises $0 but announces strategic momentum.",
-  "Another person turned drinking water into a leadership lesson.",
-  "“Agree?” is trending."
-].map((t, i) => `<div style="margin-bottom:8px"><b>${t}</b><div class="mut">#${i + 1} · ${(Math.floor(hash(t) % 90) + 10)}k readers</div></div>`).join("")}</div>`;
-
-const Person = p => `<div class="row" style="margin-bottom:12px;flex-wrap:nowrap">${av(p[0], 44)}<div style="flex:1;min-width:0"><div class="nm">${p[0]}</div><div class="mut">${p[1]}</div><button class="btn" data-a="conn" data-v="${p[0]}" ${S.conn[p[0]] ? "disabled" : ""} style="margin-top:4px">${S.conn[p[0]] ? "Pending" : "+ Connect"}</button></div></div>`;
-const People = n => PEOPLE.slice(2, 2 + n).map(p => Person(p)).join("");
-
-const Right = () => Trending() + `<div class="card pad"><h4>People you may know</h4>${People(3)}</div><div class="card pad"><h4>LarpedIN News</h4>${[
-  "Local founder discovers that sleeping is actually a productivity hack.",
-  "Man announces coffee consumption as a strategic initiative.",
-  "Startup raises Series A in LinkedIn impressions."
-].map(t => `<div style="margin-bottom:8px">• ${t}</div>`).join("")}</div><div class="mut" style="text-align:center">LarpedIN © 2026 · Not affiliated with anything real</div>`;
-
-const Composer = () => `<div class="card pad"><div class="comp">${av(ME.name, 48)}<button class="fake" data-a="compose">What’s your latest professional breakthrough?</button></div><div class="row sp" style="margin-top:10px"><div class="row"><button class="chip" data-a="toast" data-v="Media upload: coming in Delusion+">🖼 Media</button><button class="chip" data-a="toast" data-v="Events are just meetings with snacks">📅 Event</button><button class="chip" data-a="toast" data-v="Articles are just long posts with a headshot">📝 Write an article</button></div><button class="btn fill" data-a="compose">LARP YOUR POST</button></div></div>`;
-
-const PostCard = p => {
-  const L = S.liked[p.id];
-  const o = S.open[p.id];
-  return `<article class="card pad" style="position:relative"><div class="hd">${av(p.name, 48)}<div style="flex:1;min-width:0"><div class="nm">${esc(p.name)} <span class="mut">· ${p.deg}</span></div><div class="mut">${esc(p.head)}</div><div class="mut">${p.time} · 🌐</div></div><button data-a="pm" data-v="${p.id}" style="padding:0 8px;font-size:20px;height:30px">⋯</button>
-${S.pm === p.id ? `<div class="card dd" style="top:44px;width:200px"><button data-a="save" data-v="${p.id}">${S.saved[p.id] ? "Unsave" : "Save"} post</button><button data-a="link" data-v="${p.id}">Copy link</button><button data-a="hide" data-v="${p.id}">Not interested</button>${p.mine ? `<button data-a="del" data-v="${p.id}" style="color:#d11">Delete</button>` : ""}</div>` : ""}</div>
-<div class="txt">${esc(p.text)}</div><div>${p.tags.map(t => `<span class="tag">#${esc(t)}</span>`).join("")}</div>
-<div class="stats" style="margin-top:10px"><span>👍 ❤️ ${(p.likes + (L ? 1 : 0)).toLocaleString()}</span><span><a href="#" data-a="cm" data-v="${p.id}" style="color:inherit">${p.comments.length} comments</a> · ${p.reposts} reposts</span></div>
-<div class="acts"><button class="${L ? "on" : ""}" data-a="like" data-v="${p.id}">👍 ${L ? "Liked" : "Like"}</button><button data-a="cm" data-v="${p.id}">💬 Comment</button><button class="${p.rep ? "on" : ""}" data-a="rep" data-v="${p.id}">🔁 ${p.rep ? "Reposted" : "Repost"}</button><button data-a="link" data-v="${p.id}">➤ Send</button></div>
-${o ? `<div>${p.comments.map(c => `<div class="cm">${av(c.n, 32)}<div><b>${esc(c.n)}</b><div>${esc(c.t)}</div></div></div>`).join("")}<div class="cmi">${av(ME.name, 32)}<input id="ci${p.id}" placeholder="Add a comment (e.g. “Agree!”)..." data-id="${p.id}"><button class="btn" data-a="addc" data-v="${p.id}">Post</button></div></div>` : ""}</article>`;
-};
-
-const Feed = () => {
-  const q = S.q.toLowerCase();
-  const l = posts.filter(p => !S.hidden[p.id] && (!q || (p.name + p.text + p.tags.join(" ") + p.head).toLowerCase().includes(q)));
-  return Composer() + (l.length ? l.map(PostCard).join("") : `<div class="card empty">No posts match “${esc(S.q)}”.<br>Try “founder”, “AI” or “synergy”.<br><button class="btn" style="margin-top:10px" data-a="search" data-v="">Clear search</button></div>`);
-};
-
-const Network = () => `<div class="card pad"><h3>Invitations (${S.reqs.length})</h3>${S.reqs.length ? S.reqs.map(n => `<div class="row sp" style="margin-bottom:10px"><div class="row">${av(n, 44)}<div><b>${n}</b><div class="mut">wants to connect to expand their reach</div></div></div><div class="row"><button class="btn" data-a="ign" data-v="${n}">Ignore</button><button class="btn fill" data-a="acc" data-v="${n}">Accept</button></div></div>`).join("") : `<div class="empty">No pending invitations. Your network is at peace.</div>`}</div>
-<div class="card pad"><h3>People you may know</h3><div class="grid2">${PEOPLE.map(Person).join("")}</div></div>
-<div class="card pad"><h3>Your connections (${6 + Object.keys(S.acc || {}).length})</h3><div class="grid2">${["Rahul Sharma", "Priya Verma", "Arjun Mehta", "Ananya Gupta", "Sneha Iyer", "Rohit Bansal"].concat(Object.keys(S.acc || {})).map(n => `<div class="row">${av(n, 36)}<b>${n}</b></div>`).join("")}</div></div>`;
-
-const Notifs = () => `<div class="card pad"><h3>Notifications</h3>${NOTIFS.map((n, i) => `<div class="row" style="padding:10px 0;border-top:1px solid var(--bd);flex-wrap:nowrap">${av(n, 40)}<div style="flex:1">${n}</div><span class="mut">${i + 1}h</span></div>`).join("")}</div>`;
-
-const JOBS = [
-  ["Chief Vibe Officer", "Vibeify Inc.", "Remote · Immaculate vibes", "$0 + equity in exposure"],
-  ["Junior Prompt Engineer", "Prompt & Circumstance", "Hybrid · 12 yrs exp required", "Competitive (with a promise)"],
-  ["Director of Strategic Napping", "Rest Capital", "On-site · Hammock", "$140k–$180k"],
-  ["Founding Thought Leader", "Stealth Startup", "Remote · Anywhere you’re awake", "Series A in impressions"],
-  ["Head of LinkedIn Engagement", "Agree? Labs", "Remote · 5 AM start", "Hustle bonus"]
-];
-
-const Jobs = () => `<div class="card pad"><h3>Jobs picked for you</h3>${JOBS.map((j, i) => `<div class="row sp" style="padding:12px 0;border-top:1px solid var(--bd)"><div class="row" style="flex-wrap:nowrap">${av(j[1], 48)}<div><b style="color:var(--ac)">${j[0]}</b><div>${j[1]}</div><div class="mut">${j[2]} · ${j[3]}</div></div></div><button class="btn fill" data-a="apply" data-v="${i}" ${S.applied && S.applied[i] ? "disabled" : ""}>${S.applied && S.applied[i] ? "Applied" : "Easy Apply"}</button></div>`).join("")}</div>`;
-
-const Modal = () => {
-  const m = S.m;
-  return `<div class="mod" data-a="closeb"><div class="card"><div class="row sp"><h3 style="font-size:20px;margin:0">Create a LarpedIN Post</h3><button data-a="close" style="font-size:22px;padding:2px 10px">✕</button></div>
-<div class="row" style="margin:12px 0">${av(ME.name, 40)}<b>${ME.name}</b></div><div class="mut" style="margin-bottom:4px">Tell us what actually happened...</div><textarea id="mt" placeholder="I missed the bus today.">${esc(m.txt)}</textarea>
-<div class="mut" style="margin:12px 0 6px;font-weight:600">Choose your personality</div><div class="row">${Object.keys(PERS).map(k => `<button class="chip ${m.pers == k ? "on" : ""}" data-a="pers" data-v="${k}">${k}</button>`).join("")}</div>
-<div class="mut" style="margin:12px 0 6px;font-weight:600">Cringe intensity: <span id="lv">${m.lvl} — ${LV[m.lvl - 1]}</span></div><input type="range" id="sl" min="1" max="5" value="${m.lvl}" style="width:100%;accent-color:var(--ac)">
-<button class="btn fill" style="width:100%;margin-top:14px;padding:11px" data-a="go2">Transform into thought leadership →</button>
-${m.load ? `<div class="prev row"><span class="spin"></span> Synthesizing synergy...</div>` : m.out ? `<div class="prev"><div class="mut" style="margin-bottom:6px">Preview · ${m.pers} · Level ${m.lvl}</div><div class="txt" style="margin-top:0">${esc(m.out.text)}</div>${m.out.tags.map(t => `<span class="tag">#${t}</span>`).join("")}
-<div class="row" style="margin-top:12px"><button class="chip" data-a="mcopy">📋 Copy post</button><button class="chip" data-a="regen">🔄 Regenerate</button><button class="chip" data-a="more">🔥 Make it more cringe</button><button class="chip" data-a="buzz">💬 Add more buzzwords</button><button class="chip" data-a="short">✂ Make it shorter</button></div><button class="btn fill" style="width:100%;margin-top:12px;padding:10px" data-a="postit">Post to feed</button></div>` : ""}</div></div>`;
-};
-
-const Bottom = () => `<div class="bot">${NAV.map(n => `<button class="nb ${S.page == n[0] ? "on" : ""}" data-a="${n[0] == "compose" ? "compose" : "go"}" data-v="${n[0]}"><b>${n[1]}</b>${n[2]}</button>`).join("")}</div>`;
-
-function R() {
-  const a = document.activeElement;
-  const id = a && a.id;
-  const pos = a && a.selectionStart;
-  const main = { home: Feed, network: Network, notifs: Notifs, jobs: Jobs }[S.page]();
-  $("#app").innerHTML = Navbar() + `<div class="wrap"><div class="col left">${Profile()}</div><div class="col">${main}</div><div class="col right">${S.page == "home" ? Right() : Trending()}</div></div>` + Bottom() + (S.mod ? Modal() : "") + (S.toast ? `<div class="toast">${S.toast}</div>` : "");
-  if (id && $("#" + id)) {
-    const e = $("#" + id);
-    e.focus();
-    try {
-      e.setSelectionRange(pos, pos);
-    } catch (x) {}
-  }
-}
-
-const gen = (o = {}) => {
-  const m = S.m;
-  if (!m.txt.trim()) {
-    toast("Tell us what actually happened first");
-    return;
-  }
-  m.load = true;
-  R();
-  setTimeout(() => {
-    m.load = false;
-    m.out = larp(m.txt, m.pers, m.lvl, { buzz: m.buzz, short: m.short, seed: m.n });
-    R();
-  }, o.fast ? 250 : 650);
-};
-
-document.addEventListener("click", e => {
-  const t = e.target.closest("[data-a]");
-  if (!t) {
-    if (S.menu || S.pm) {
-      S.menu = "";
-      S.pm = null;
-      R();
-    }
-    return;
-  }
-  const a = t.dataset.a;
-  const v = t.dataset.v;
-  const p = posts.find(x => x.id == v);
-  const m = S.m;
-  if (a == "closeb") {
-    if (e.target !== t) return;
-    S.mod = false;
-  } else if (a == "close") S.mod = false;
-  else if (a == "go") {
-    e.preventDefault();
-    S.page = v == "notifs" ? "notifs" : v;
-    if (v == "notifs") S.notifs = 0;
-    S.menu = "";
-    scrollTo(0, 0);
-  } else if (a == "menu") {
-    S.menu = S.menu == v ? "" : v;
-    if (v == "notif") S.notifs = 0;
-    S.pm = null;
-    e.stopPropagation();
-  } else if (a == "pm") {
-    S.pm = S.pm == +v ? null : +v;
-    S.menu = "";
-    e.stopPropagation();
-  } else if (a == "compose") {
-    S.mod = true;
-    S.menu = "";
-  } else if (a == "toast") {
-    toast(v);
-    return;
-  } else if (a == "search") {
-    e.preventDefault();
-    S.q = v;
-    S.page = "home";
-  } else if (a == "like") S.liked[v] = !S.liked[v];
-  else if (a == "cm") {
-    e.preventDefault();
-    S.open[v] = !S.open[v];
-  } else if (a == "rep") {
-    p.rep = !p.rep;
-    p.reposts += p.rep ? 1 : -1;
-    toast(p.rep ? "Reposted with your thoughts (none)" : "Repost removed");
-    save();
-    return;
-  } else if (a == "link") {
-    S.pm = null;
-    copy(location.href.split("#")[0] + "#post-" + v);
-    return;
-  } else if (a == "save") {
-    S.saved[v] = !S.saved[v];
-    S.pm = null;
-    toast(S.saved[v] ? "Post saved" : "Removed from saved");
-    return;
-  } else if (a == "hide") {
-    S.hidden[v] = 1;
-    S.pm = null;
-  } else if (a == "del") {
-    posts = posts.filter(x => x.id != v);
-    S.pm = null;
-    save();
-  } else if (a == "addc") {
-    const i = $("#ci" + v);
-    if (i.value.trim()) {
-      p.comments.push({ n: ME.name, t: i.value.trim() });
-      save();
-    }
-  } else if (a == "conn") S.conn[v] = 1;
-  else if (a == "acc") {
-    (S.acc = S.acc || {})[v] = 1;
-    S.reqs = S.reqs.filter(x => x != v);
-  } else if (a == "ign") S.reqs = S.reqs.filter(x => x != v);
-  else if (a == "apply") {
-    (S.applied = S.applied || {})[v] = 1;
-    toast("Application sent. Expect to be ghosted professionally.");
-    return;
-  } else if (a == "pers") {
-    m.pers = v;
-    m.out = null;
-    m.buzz = 0;
-    m.short = 0;
-  } else if (a == "go2") {
-    m.n = 0;
-    m.buzz = 0;
-    m.short = 0;
-    gen();
-    return;
-  } else if (a == "regen") {
-    m.n++;
-    gen({ fast: 1 });
-    return;
-  } else if (a == "more") {
-    m.lvl = Math.min(5, m.lvl + 1);
-    m.short = 0;
-    gen({ fast: 1 });
-    return;
-  } else if (a == "buzz") {
-    m.buzz++;
-    gen({ fast: 1 });
-    return;
-  } else if (a == "short") {
-    m.short = 1;
-    gen({ fast: 1 });
-    return;
-  } else if (a == "mcopy") {
-    copy(m.out.text + "\n\n" + m.out.tags.map(x => "#" + x).join(" "));
-    return;
-  } else if (a == "postit") {
-    posts.unshift({
-      id: nid++,
-      mine: 1,
-      name: ME.name,
-      head: ME.head,
-      deg: "You",
-      time: "now",
-      text: m.out.text,
-      tags: m.out.tags,
-      likes: 0,
-      reposts: 0,
-      comments: []
-    });
-    save();
-    S.mod = false;
-    S.page = "home";
-    S.q = "";
-    m.out = null;
-    m.txt = "";
-    toast("Posted to your feed");
-  }
-  S.menu = a == "menu" ? S.menu : "";
-  R();
-});
-
-document.addEventListener("input", e => {
-  const t = e.target;
-  if (t.id == "q") {
-    S.q = t.value;
-    R();
-  } else if (t.id == "mt") S.m.txt = t.value;
-  else if (t.id == "sl") {
-    S.m.lvl = +t.value;
-    $("#lv").textContent = t.value + " — " + LV[t.value - 1];
-  }
-});
-
-document.addEventListener("change", e => {
-  if (e.target.id == "sl" && S.m.out) gen({ fast: 1 });
-});
-
-document.addEventListener("keydown", e => {
-  if (e.key == "Enter" && e.target.dataset.id != null) {
-    e.target.nextElementSibling.click();
-  }
-  if (e.key == "Escape") {
-    S.mod = false;
-    S.menu = "";
-    R();
-  }
-});
-
-R();
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LV=[["Casual Human","Just make it sound a little better."],["Corporate-ish","Add some professional vocabulary."],["LinkedIn Bro","Throw in a life lesson and a humblebrag."],["Founder Mode","Everything is a strategic opportunity."],["Absolutely Delusional","Turn making breakfast into a billion-dollar vision."]];
+const P=[
+{n:"LinkedIn Bro",e:"💼",d:"Motivational hooks, humblebrags and unnecessary life lessons.",h:["I’ve never shared this before.","Nobody talks about this.","Let that sink in."],l:["Small moments carry big lessons.","Growth doesn’t always happen in boardrooms. Sometimes it happens in everyday life.","Humbled and grateful for the chance to show up.","The people who win are the ones who show up when nobody is watching."],c:["Keep learning. Keep building.","Agree? ♻️ Repost to help someone in your network.","Thoughts? Drop them below. 👇"],t:["#Growth","#Mindset","#Leadership","#Grateful"]},
+{n:"Startup Founder",e:"🚀",d:"Disruption, scalability, execution and vision.",h:["Building in public, day one.","Execution is everything.","Founders know this feeling."],l:["Small experiments compound into big outcomes.","Speed of iteration beats perfection every time.","Every task is an MVP of a better version of you.","Ship first. Scale later. Apologize never."],c:["Back to building.","Stay hungry. Keep shipping.","The roadmap continues."],t:["#Startups","#Founders","#BuildInPublic","#Execution"]},
+{n:"Corporate NPC",e:"📎",d:"Synergy, stakeholders, deliverables and alignment.",h:["Quick update for all stakeholders.","Circling back with a key takeaway.","Aligning on today’s deliverable."],l:["Cross-functional alignment starts with the individual.","Open communication is the foundation of every deliverable.","This initiative moved the needle on key stakeholder expectations.","Synergy is a daily practice, not a one-time event."],c:["Let’s take this offline.","Looking forward to continued alignment.","Please find the learnings attached. 📎"],t:["#Synergy","#Alignment","#Stakeholders","#Deliverables"]},
+{n:"Tech Bro",e:"🤖",d:"AI, engineering, shipping and innovation.",h:["Just shipped something.","Hot take from the trenches:","The future is being built today."],l:["AI won’t replace you. Someone shipping consistently will.","Great engineering is mostly iteration and patience.","Ship fast, learn faster, deploy again.","Everything is a system waiting to be optimized."],c:["Keep shipping. 🚀","Excited for what we build next.","The stack never sleeps."],t:["#AI","#Engineering","#ShipIt","#Innovation"]},
+{n:"Humble Brag",e:"🙏",d:"Make tiny achievements sound accidentally impressive.",h:["Not to make this about me, but…","I wasn’t going to post this, but…","Still processing this, honestly."],l:["Honestly, I’m just happy to be here.","It’s a bit surreal when ordinary effort adds up.","I’m not sure how it happened. I just kept showing up.","Truly humbled, and slightly overwhelmed by how well it went."],c:["Grateful. Humbled. A little shocked.","Truly blessed. 🙏","Anyway, back to work."],t:["#Humbled","#Grateful","#Blessed","#JustHappyToBeHere"]},
+{n:"Motivational Guru",e:"🧘",d:"Turn absolutely anything into an inspirational lesson.",h:["Read this twice.","The universe sent me a lesson today.","Here’s what nobody tells you:"],l:["Every moment is a classroom if you let it be.","Discipline today becomes freedom tomorrow.","Your ordinary days are secretly your greatest teachers.","The mountain doesn’t care about your schedule. Climb anyway."],c:["Rise. Reflect. Repeat.","Be the energy you want to attract. ✨","Your journey starts with a single ordinary step."],t:["#Mindset","#Discipline","#Motivation","#RiseAndGrind"]},
+{n:"VC Brain",e:"📈",d:"Everything is a market opportunity.",h:["Market insight of the day:","Zooming out for a second.","Every behavior is a TAM in disguise."],l:["Every everyday habit is an underserved market.","Distribution matters more than the product. Always.","Where there’s friction, there’s a venture-scale opportunity.","Pattern recognition is the only moat."],c:["Taking meetings on this.","Pre-seed vibes only.","The thesis holds."],t:["#VentureCapital","#MarketOpportunity","#Thesis","#TAM"]},
+{n:"Unhinged",e:"🌋",d:"Maximum exaggeration. Zero shame.",h:["I need everyone to sit down.","History will remember this day.","This changes everything. Again."],l:["I have never felt more like a visionary in my life.","Civilizations have fallen over less. I rose.","I did not choose this moment. This moment chose me.","Legends are made in the quietest of rooms."],c:["Bow before my productivity. 👑","The world is not ready. I am.","Posting this from the summit of my own legacy."],t:["#Legacy","#Visionary","#Unstoppable","#History"]}];
+const AMP=[["Growth doesn’t always happen in boardrooms. Sometimes it happens in ordinary moments.","Excellence is built in the details nobody applauds."],["Every moment is a strategic opportunity if you execute with intention.","Treat every task like it has stakeholders. Because it does."],["Most people see a routine day. I see the early chapters of a billion-dollar vision.","This is not just a task. This is a movement."]];
+const X=[[/\bwoke up early\b/gi,[0,0,"rose ahead of the market","rose before the competition","dominated the pre-dawn market"]],[/\bwoke up\b/gi,[0,0,"initiated my day","initiated my day","launched my day"]],
+[/\bwent to\b/gi,["headed to","traveled to","made my way to","deployed myself to","relocated operations to"]],
+[/\bmade\b/gi,[0,"prepared","created","architected","engineered"]],[/\bcoffee\b/gi,[0,"a caffeinated beverage","fuel for deep work","a high-performance beverage solution","a beverage innovation platform"]],
+[/\bfixed\b/gi,[0,"resolved","resolved","eliminated","annihilated"]],[/\bbugs?\b/gi,[0,"issue","operational bottleneck","critical bottleneck","mission-critical systems failure"]],
+[/\bcollege\b/gi,[0,"university","an academic environment","a high-impact learning ecosystem","the world’s most competitive talent incubator"]],
+[/\blectures?\b/gi,[0,"sessions","knowledge sessions","high-impact knowledge acquisition sessions","knowledge-transfer summits"]],
+[/\bclass(es)?\b/gi,[0,"sessions","learning sessions","knowledge workshops","leadership masterclasses"]],
+[/\bbus\b/gi,[0,"transport","commute","mobility stack","logistics pipeline"]],[/\bmissed\b/gi,[0,0,"experienced a gap in","navigated a disruption in","survived a disruption to"]],
+[/\bfinished\b/gi,[0,"completed","delivered","shipped","shipped to market"]],[/\bassignment\b/gi,[0,0,"deliverable","key deliverable","flagship deliverable"]],
+[/\bfinally\b/gi,[0,0,"ultimately","after sustained execution","after relentless iteration"]],
+[/\bbreakfast\b/gi,[0,0,"a morning fuel strategy","a strategic morning fuel initiative","a billion-dollar morning vision"]],[/\blunch\b/gi,[0,0,"a midday fueling session","a midday alignment session","a resource-allocation event"]],
+[/\bhome\b/gi,[0,0,0,"my home base","my headquarters"]],[/\bfriends\b/gi,[0,0,"peers","my network","my stakeholder ecosystem"]],
+[/\bmet\b/gi,[0,0,"connected with","networked with","formed a strategic alliance with"]],[/\bslept\b/gi,[0,0,"recharged","optimized my recovery cycle","executed a recovery sprint"]],
+[/\bworked\b/gi,[0,0,"put in focused hours","executed","executed relentlessly"]],[/\blearned\b/gi,[0,0,"gained insight","acquired transferable insights","unlocked a paradigm shift"]],
+[/\bwalked\b/gi,[0,0,"covered ground","conducted a mobility sprint","completed a strategic expedition"]],[/\bate\b/gi,[0,0,"fueled up on","optimized my nutrition with","strategically consumed"]],[/\bgym\b/gi,[0,0,"performance lab","human capital facility","high-performance facility"]]];
+const rng=s=>()=>(s=(s*1664525+1013904223)>>>0)/4294967296,pick=(r,a)=>a[Math.floor(r()*a.length)];
+const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+function xf(text,l){let t=text.trim().replace(/\s+/g," ");
+ let ss=(t.match(/[^.!?]+[.!?]*/g)||[t]).map(s=>s.trim().replace(/[.!?]+$/,"")).filter(Boolean).slice(0,4);
+ ss=ss.map(s=>{X.forEach(([re,o])=>{const v=o[l-1];if(v)s=s.replace(re,m=>m[0]===m[0].toUpperCase()?v[0].toUpperCase()+v.slice(1):v)});return s.replace(/\ba ([aeiou])/gi,(m,c)=>m[0]+"n "+c)});
+ return ss.map((s,i)=>{const lo=/^I\b/.test(s)?s:s[0].toLowerCase()+s.slice(1);return(i?["Then, ","Next, ","After that, "][i-1]:"Today, ")+(/^(I|my|we)\b/i.test(s)||i?lo:lo)+"."}).join(" ").replace(/, (then|next|after that),/gi,", $1,")}
+const BUZZ=/synerg|stakeholder|strategic|vision|scal|disrupt|leader|impact|deliverable|ecosystem|execut|innovation|legacy|billion|alignment|growth|journey/gi;
+function gen(text,S){const r=rng(hash(text)+S.seed*7919+S.lvl*31+S.pers*131),p=P[S.pers],l=S.lvl,b=l<=2?0:l<=4?1:2;
+ const parts=[];if(l>=3&&S.len>=1)parts.push(pick(r,p.h));parts.push(xf(text,l));
+ const ls=p.l.slice(b,b+2);if(S.len>=1||l>=3)parts.push(pick(r,ls));
+ if(S.len==2)parts.push(l>=3?pick(r,AMP[l-3]):pick(r,p.l.filter(x=>!ls.includes(x))));
+ parts.push(p.c[Math.min(2,Math.floor((l-1)/2))===2&&r()<.3?1:Math.min(2,Math.floor((l-1)/2))]);
+ let o=parts.join("\n\n");if(S.tags)o+="\n\n"+p.t.slice(0,S.len+2).join(" ");return o}
+function score(o,S){const n=(o.match(BUZZ)||[]).length;return Math.max(3,Math.min(100,S.lvl*13+S.len*5+n*3+(S.pers==7?12:0)+hash(o)%9))}
+const SL=[[25,"Barely Employed"],[45,"Mildly Corporate"],[65,"Certified Networker"],[80,"Thought Leader in Training"],[94,"Certified LinkedIn Lunatic"],[101,"Beyond Professional Help"]];
+const CH=["I made coffee.","I fixed a bug.","I went to college.","I missed my bus.","I finally finished my assignment."];
+let S={lvl:3,pers:0,len:1,tags:false,seed:0},last="";
+try{Object.assign(S,JSON.parse(localStorage.getItem("larpedin-prefs")||"{}"));$("#inp").value=localStorage.getItem("larpedin-input")||""}catch(e){}
+S.seed=0;S.tags=false;
+const sv=()=>{try{localStorage.setItem("larpedin-prefs",JSON.stringify({lvl:S.lvl,pers:S.pers,len:S.len}));localStorage.setItem("larpedin-input",$("#inp").value)}catch(e){}};
+let tt;const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2400)};
+const inp=$("#inp");
+function sync(){inp.style.height="auto";inp.style.height=Math.min(inp.scrollHeight,420)+"px";$("#cc").textContent=inp.value.length+" / 500";sv()}
+inp.oninput=sync;$("#clr").onclick=()=>{inp.value="";sync();inp.focus()};
+$("#rnd").onclick=()=>{inp.value=CH[Math.floor(Math.random()*CH.length)];sync()};
+$("#chips").innerHTML=CH.map(c=>`<button class="chip">${c}</button>`).join("");
+$$(".chip").forEach(b=>b.onclick=()=>{inp.value=b.textContent;sync()});
+$("#ticks").innerHTML=LV.map((x,i)=>`<span>${i+1}</span>`).join("");
+function dial(){const d=$("#dial");d.value=S.lvl;d.style.setProperty("--p",(S.lvl-1)*25+"%");$("#studio").dataset.l=S.lvl;$("#lvl").textContent="Level "+S.lvl+" · "+LV[S.lvl-1][0];$("#ldesc").textContent=LV[S.lvl-1][1];$$("#ticks span").forEach((s,i)=>s.className=i+1==S.lvl?"on":"");sv()}
+$("#dial").oninput=e=>{S.lvl=+e.target.value;dial()};
+$("#pers").innerHTML=P.map((p,i)=>`<button class="p" data-i="${i}"><b>${p.e} ${p.n}</b><small>${p.d}</small></button>`).join("");
+function ui(){$$(".p").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i==S.pers));$$("#len button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.v==S.len))}
+$$(".p").forEach(b=>b.onclick=()=>{S.pers=+b.dataset.i;ui();sv()});$$("#len button").forEach(b=>b.onclick=()=>{S.len=+b.dataset.v;ui();sv()});
+const txt=$("#txt");
+function render(){const o=gen(last,S);txt.textContent=o;txt.contentEditable=false;$("#edit").textContent="✎ Edit text";$("#tag").textContent=P[S.pers].e+" "+P[S.pers].n+" · Level "+S.lvl+" · "+LV[S.lvl-1][0];stats(true);$("#hash").textContent=S.tags?"＃ Remove hashtags":"＃ Add hashtags"}
+function stats(a){const o=txt.innerText.trim();$("#wc").textContent=(o.split(/\s+/).filter(Boolean).length)+" words";if(a){const s=score(o,S),L=SL.find(x=>s<x[0])[1];$("#sc").textContent="· "+s+"/100 — "+L;const b=$("#bar");b.style.width="0";requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.width=s+"%"))}}
+const MSG=["Consulting the corporate gods...","Adding unnecessary synergies...","Aligning stakeholders...","Inflating your professional aura...","Preparing your breakthrough..."];
+function run(){const v=inp.value.trim();if(!v){const w=$("#taw");w.classList.remove("shake");void w.offsetWidth;w.classList.add("shake");toast("Tell us what happened first. Even “nothing” counts.");inp.focus();return}
+ const g=$("#gen");g.disabled=true;let i=Math.floor(Math.random()*5);g.innerHTML='<span class="spin"></span> '+MSG[i];const iv=setInterval(()=>{i=(i+1)%5;g.innerHTML='<span class="spin"></span> '+MSG[i]},650);
+ setTimeout(()=>{clearInterval(iv);g.disabled=false;g.textContent="MAKE ME SOUND IMPORTANT →";last=v;S.tags=S.lvl>=3&&S.len==2;S.seed=0;const out=$("#out");out.style.display="block";render();out.style.animation="none";void out.offsetWidth;out.style.animation="";setTimeout(()=>out.scrollIntoView({behavior:"smooth",block:"start"}),60)},1500)}
+$("#gen").onclick=run;
+function again(m){S.seed++;if(!last)return;render();dial();toast(m)}
+$("#regen").onclick=()=>again("Fresh take, same ordinary life.");
+$("#more").onclick=()=>{if(S.lvl<5)S.lvl++;again(S.lvl==5?"Maximum delusion reached. Proceed with confidence.":"Delusion increased to level "+S.lvl+".")};
+$("#less").onclick=()=>{if(S.lvl>1)S.lvl--;again(S.lvl==1?"Peak humility achieved.":"Cringe reduced to level "+S.lvl+".")};
+$("#hash").onclick=()=>{S.tags=!S.tags;render()};
+$("#edit").onclick=()=>{const on=txt.contentEditable!="true";txt.contentEditable=on;$("#edit").textContent=on?"✓ Done editing":"✎ Edit text";if(on)txt.focus();else stats(false)};
+txt.oninput=()=>stats(false);
+async function cp(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}}
+$("#copy").onclick=async e=>{await cp(txt.innerText.trim());toast("Copied! Go disrupt someone’s feed.");const b=e.currentTarget;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")};
+const EX=[["I made coffee.","Today, I led an independent beverage innovation initiative from concept to execution."],["I fixed a bug.","Spent the afternoon identifying and eliminating a critical operational bottleneck. Another step toward scalable engineering."],["I woke up early.","Success starts before the world wakes up. Today, I chose discipline over comfort."]];
+$("#exs").innerHTML=EX.map((x,i)=>`<div class="ex"><small>Ordinary</small><p class="o">${x[0]}</p><small>LarpedIN</small><p>${x[1]}</p><button data-i="${i}">Try this example →</button></div>`).join("");
+$$(".ex button").forEach(b=>b.onclick=()=>{inp.value=EX[b.dataset.i][0];sync();$("#studio").scrollIntoView({behavior:"smooth"});toast("Loaded. Hit the big blue button.")});
+$$("[data-t]").forEach(a=>a.onclick=e=>{e.preventDefault();toast(a.dataset.t)});
+const T=[["Corporate Translator","Turn plain sentences into unnecessarily professional vocabulary."],["Hook Generator","Attention-grabbing opening lines. Type a topic, or leave it blank."],["Comment Generator","Stereotypical LinkedIn comments. Type a post, or leave it blank."]];
+const HK=["I almost didn’t post this about {t}. Then I realized: that’s exactly why I should.","{t}. Here’s what it taught me about leadership.","Unpopular opinion: {t} is the most underrated career move.","I’ve thought about {t} for 3 minutes. Here are 5 lessons.","Nobody warned me about {t}. So let me warn you."],
+CM=["Well said!","Couldn’t agree more!","Let’s connect.","This. 👏","Thanks for sharing, so insightful!","Great perspective. Saving this.","Love this energy. Let’s sync offline.","Needed this today. 🙌","Absolutely! Value-add as always."];
+let tool=0;const dlg=$("#dlg");
+$$("[data-tool]").forEach(b=>b.onclick=()=>{tool=+b.dataset.tool;$("#dt").textContent=T[tool][0];$("#dd").textContent=T[tool][1];$("#di").value="";$("#dout").innerHTML="";dlg.showModal();runTool()});
+$("#dx").onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+function runTool(){const v=$("#di").value.trim(),r=Math.random;let L=[];
+ if(tool==0){if(!v){$("#dout").innerHTML="";toast("Type a normal sentence first.");return}L=[xf(v,4),xf(v,5)]}
+ else if(tool==1){const t=v||"this";L=[...HK].sort(()=>r()-.5).slice(0,3).map(h=>h.replace("{t}",t.replace(/[.!?]+$/,"")))}
+ else L=[...CM].sort(()=>r()-.5).slice(0,4);
+ $("#dout").innerHTML=L.map(x=>`<div class="mo"><span>${x}</span><button>Copy</button></div>`).join("");
+ $$("#dout .mo").forEach(m=>m.querySelector("button").onclick=async()=>{await cp(m.firstChild.textContent);toast("Copied! Go disrupt someone’s feed.")})}
+$("#dg").onclick=runTool;
+function WordRoll(el){const w=el.dataset.words.split(","),sp=+el.dataset.speed||1.5;el.style.color=el.dataset.color;el.setAttribute("aria-hidden","true");el.innerHTML='<span class="wr-in">'+w.map(x=>"<span>"+x+"</span>").join("")+"</span>";const n=el.firstChild,it=n.children;let i=0;const set=()=>{n.style.transform="translateY(-"+i*1.2+"em)";el.style.width=it[i].getBoundingClientRect().width+"px"};set();setInterval(()=>{i=(i+1)%w.length;set()},sp*1000);document.fonts&&document.fonts.ready.then(set);addEventListener("resize",set)}
+$$(".wr").forEach(WordRoll);
+sync();dial();ui();
