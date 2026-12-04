@@ -103,7 +103,8 @@ dialog::backdrop{background:rgba(16,36,58,.5);backdrop-filter:blur(3px)}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:100;max-width:calc(100vw - 32px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:860px){.pers{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr}.studio{padding:22px}}
-@media(max-width:640px){.links a.l{display:none}.hero{padding:56px 0 40px}.wrap{padding:0 16px}.logo{height:30px}.acts .sm{flex:1 1 40%}}
+@media(max-width:640px){html,body{overflow-x:hidden}.links a.l{display:none}.hero{padding:48px 0 36px}.sub{font-size:16px}.wrap{padding:0 16px}.logo{height:30px}.studio{padding:18px;border-radius:18px}textarea{font-size:16px;min-height:110px;padding:12px}.ctas .btn,.tools .sm{width:100%;min-height:44px}.acts .pri,.acts .sm{flex:1 1 45%;min-height:42px}.chip,.seg button{min-height:38px}.ticks{font-size:11px}}
+@media(max-width:420px){.pers{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 :root:root:root{--bg:#FAFAFA;--card:#fff;--tx:#0D0D0D;--tx2:#5B6272;--bd:#E4E6EC;--soft:#EEF2FF;--pb:#1E46EB;--eb:#1E46EB;--navy:#0D0D0D;--sh:0 1px 2px rgba(13,13,13,.04),0 12px 32px rgba(30,70,235,.08)}
 body{font-family:"Hanken Grotesk",Inter,system-ui,sans-serif}
