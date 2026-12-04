@@ -114,4 +114,8 @@ function iosEmoji(root){
  });
 }
 $$(".wr").forEach(WordRoll);
+const th=$("#theme");
+function setTheme(t){document.documentElement.dataset.theme=t;if(th)th.textContent=t==="dark"?"☀️":"🌙";try{localStorage.setItem("larpedin-theme",t)}catch(e){}}
+setTheme(localStorage.getItem("larpedin-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+if(th)th.onclick=()=>{setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");iosEmoji(th)};
 sync();dial();ui();iosEmoji(document.body);
